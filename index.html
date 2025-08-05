@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Cut Off</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+    }
+    h1 {
+      font-size: 2em;
+      color: #333;
+      margin: 10px 0 5px 0;
+    }
+    .timer {
+      font-size: 2em;
+      margin-top: 0px;
+      color: #555;
+      transition: color 0.5s;
+    }
+    .urgent {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cut off</h1>
+  <div class="timer" id="timer">
+    Suivant <span id="next-time"></span><br>
+    <span id="countdown"></span>
+  </div>
+  <script>
+    const cutoffTimes = ["08:30", "10:15", "13:45", "15:30"];
+    function getNextCutoff() {
+      const now = new Date();
+      const today = now.toDateString();
+      for (let time of cutoffTimes) {
+        const [hours, minutes] = time.split(':');
+        const cutoff = new Date(today);
+        cutoff.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+        if (cutoff > now) {
+          return cutoff;
+        }
+      }
+      const [h, m] = cutoffTimes[0].split(':');
+      const nextDay = new Date(now);
+      nextDay.setDate(now.getDate() + 1);
+      nextDay.setHours(parseInt(h), parseInt(m), 0, 0);
+      return nextDay;
+    }
+    function updateTimer() {
+      const now = new Date();
+      const nextCutoff = getNextCutoff();
+      const diff = nextCutoff - now;
+      if (diff <= 0) {
+        setTimeout(updateTimer, 1000);
+        return;
+      }
+      const hours = Math.floor(diff / 1000 / 60 / 60);
+      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      const nextTimeStr = nextCutoff.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById("next-time").textContent = nextTimeStr;
+      document.getElementById("countdown").textContent =
+        `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+      const timerElement = document.getElementById("timer");
+      if (diff <= 10 * 60 * 1000) {
+        timerElement.classList.add("urgent");
+      } else {
+        timerElement.classList.remove("urgent");
+      }
+      setTimeout(updateTimer, 1000);
+    }
+    updateTimer();
+  </script>
+</body>
+</html>
